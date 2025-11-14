@@ -1,6 +1,7 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { Liveblocks } from '@liveblocks/node';
 import { ConvexHttpClient } from 'convex/browser';
+
 import { NextRequest, NextResponse } from 'next/server';
 
 import { api } from '@/../convex/_generated/api';
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
     userInfo: {
       name,
       avatar: user.imageUrl,
-      color,
+      color: "green",
     },
   });
 

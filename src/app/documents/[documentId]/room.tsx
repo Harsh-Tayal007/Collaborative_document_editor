@@ -23,7 +23,7 @@ export const Room = ({ children, roomId }: PropsWithChildren<RoomProps>) => {
     () => async () => {
       try {
         const list = await getUsers();
-        setUsers(list.map((list) => ({ ...list, color: '' })));
+        setUsers(list.map((listItem) => ({ ...listItem, color: '' })));
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Failed to fetch users!');
       }
@@ -46,10 +46,20 @@ export const Room = ({ children, roomId }: PropsWithChildren<RoomProps>) => {
         return await response.json();
       }}
       throttle={16}
-      resolveUsers={({ userIds }) => {
+      // Typed parameter for resolveUsers
+      resolveUsers={({
+        userIds,
+      }: {
+        userIds: string[];
+      }): (User | undefined)[] => {
         return userIds.map((userId) => users.find((user) => user.id === userId) ?? undefined);
       }}
-      resolveMentionSuggestions={({ text }) => {
+      // Typed parameter for resolveMentionSuggestions
+      resolveMentionSuggestions={({
+        text,
+      }: {
+        text?: string | undefined;
+      }): string[] => {
         let filteredUsers = users;
 
         if (text) {
@@ -58,7 +68,12 @@ export const Room = ({ children, roomId }: PropsWithChildren<RoomProps>) => {
 
         return filteredUsers.map((user) => user.id);
       }}
-      resolveRoomsInfo={async ({ roomIds }) => {
+      // Typed parameter for resolveRoomsInfo
+      resolveRoomsInfo={async ({
+        roomIds,
+      }: {
+        roomIds: string[];
+      }): Promise<{ id: string; name: string }[]> => {
         const documents = await getDocuments(roomIds as Id<'documents'>[]);
 
         return documents.map((document) => ({

@@ -1,10 +1,17 @@
 'use client';
 
 import { ClientSideSuspense, useOthers, useSelf } from '@liveblocks/react/suspense';
-
 import { Separator } from '@/components/ui/separator';
 
 const AVATAR_SIZE = 36;
+
+type OtherUser = {
+  connectionId?: string;
+  info?: {
+    avatar?: string | null;
+    name?: string | null;
+  };
+};
 
 export const Avatars = () => {
   return (
@@ -15,24 +22,27 @@ export const Avatars = () => {
 };
 
 const AvatarStack = () => {
-  const users = useOthers();
+  // cast to a concrete type so TS knows the shape
+  const users = useOthers() as OtherUser[];
   const currentUser = useSelf();
 
-  if (users.length === 0) return null;
+  if (!users || users.length === 0) return null;
 
   return (
     <>
       <div className="flex items-center">
         {currentUser && (
           <div className="relative ml-2">
-            <Avatar src={currentUser.info.avatar} name="You" />
+            <Avatar src={currentUser.info?.avatar ?? ''} name="You" />
           </div>
         )}
 
         <div className="flex">
-          {users.map(({ connectionId, info }) => (
-            <Avatar key={connectionId} src={info.avatar} name={info.name} />
-          ))}
+          {users.map((u, i) => {
+            const connectionId = u.connectionId ?? String(i); // fallback key
+            const info = u.info ?? {};
+            return <Avatar key={connectionId} src={info.avatar ?? ''} name={info.name ?? ''} />;
+          })}
         </div>
       </div>
 
@@ -47,6 +57,8 @@ interface AvatarProps {
 }
 
 const Avatar = ({ src, name }: AvatarProps) => {
+  // optional placeholder (simple colored circle) if src is empty
+  const hasSrc = Boolean(src);
   return (
     <div
       className="group relative -ml-2 flex shrink-0 place-content-center rounded-full border-4 border-white bg-gray-400"
@@ -57,7 +69,14 @@ const Avatar = ({ src, name }: AvatarProps) => {
       </div>
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img alt={name} src={src} className="size-full rounded-full" />
+      {hasSrc ? (
+        <img alt={name} src={src} className="w-full h-full rounded-full" />
+      ) : (
+        // fallback: initials or empty circle
+        <div className="flex w-full h-full items-center justify-center rounded-full bg-slate-600 text-xs text-white">
+          {name ? name.charAt(0).toUpperCase() : ''}
+        </div>
+      )}
     </div>
   );
 };

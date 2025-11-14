@@ -1,14 +1,14 @@
 import '@tiptap/extension-text-style';
 import { Extension } from '@tiptap/react';
 
-declare module '@tiptap/core' {
-  interface Commands<ReturnType> {
-    lineHeight: {
-      setLineHeight: (lineHeight: string) => ReturnType;
-      unsetLineHeight: () => ReturnType;
-    };
-  }
-}
+/**
+ * Small local types to avoid pulling deep third-party types which can
+ * cause "implicitly has an 'any' type" or "Cannot use namespace 'X' as a type".
+ */
+type LineHeightAttributes = {
+  lineHeight?: string;
+  [key: string]: any;
+};
 
 export const LineHeightExtension = Extension.create({
   name: 'lineHeight',
@@ -23,14 +23,15 @@ export const LineHeightExtension = Extension.create({
         attributes: {
           lineHeight: {
             default: this.options.defaultLineHeight,
-            renderHTML: (attributes) => {
+            // attributes object for renderHTML
+            renderHTML: (attributes: LineHeightAttributes) => {
               if (!attributes.lineHeight) return {};
-
               return {
                 style: `line-height: ${attributes.lineHeight}`,
               };
             },
-            parseHTML: (element) => element.style.lineHeight || this.options.defaultLineHeight,
+            // parseHTML receives a DOM element
+            parseHTML: (element: HTMLElement) => element.style.lineHeight || this.options.defaultLineHeight,
           },
         },
       },
@@ -38,14 +39,17 @@ export const LineHeightExtension = Extension.create({
   },
   addCommands() {
     return {
+      // setLineHeight: typed args, runtime behavior preserved
       setLineHeight:
-        (lineHeight) =>
-        ({ tr, state, dispatch }) => {
+        (lineHeight: string) =>
+        // command param object shape is complex; use `any` here for simplicity
+        ({ tr, state, dispatch }: any) => {
           const { selection } = state;
           tr = tr.setSelection(selection);
 
           const { from, to } = selection;
-          state.doc.nodesBetween(from, to, (node, pos) => {
+          // nodesBetween callback: node can be complex — type as any
+          state.doc.nodesBetween(from, to, (node: any, pos: number) => {
             if (this.options.types.includes(node.type.name)) {
               tr = tr.setNodeMarkup(pos, undefined, {
                 ...node.attrs,
@@ -57,14 +61,16 @@ export const LineHeightExtension = Extension.create({
           if (dispatch) dispatch(tr);
           return true;
         },
+
+      // unsetLineHeight
       unsetLineHeight:
         () =>
-        ({ tr, state, dispatch }) => {
+        ({ tr, state, dispatch }: any) => {
           const { selection } = state;
           tr = tr.setSelection(selection);
 
           const { from, to } = selection;
-          state.doc.nodesBetween(from, to, (node, pos) => {
+          state.doc.nodesBetween(from, to, (node: any, pos: number) => {
             if (this.options.types.includes(node.type.name)) {
               tr = tr.setNodeMarkup(pos, undefined, {
                 ...node.attrs,

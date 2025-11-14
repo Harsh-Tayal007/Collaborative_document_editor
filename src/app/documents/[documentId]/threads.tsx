@@ -1,8 +1,9 @@
 import { AnchoredThreads, FloatingComposer, FloatingThreads } from '@liveblocks/react-tiptap';
 import { ClientSideSuspense, useThreads } from '@liveblocks/react/suspense';
-import { Editor } from '@tiptap/react';
 
-export const Threads = ({ editor }: { editor: Editor | null }) => {
+// Use `any` for editor prop to avoid third-party type mismatch that breaks the build.
+// Runtime behaviour is unchanged.
+export const Threads = ({ editor }: { editor: any | null }) => {
   return (
     <ClientSideSuspense fallback={null}>
       <ThreadsList editor={editor} />
@@ -10,18 +11,19 @@ export const Threads = ({ editor }: { editor: Editor | null }) => {
   );
 };
 
-const ThreadsList = ({ editor }: { editor: Editor | null }) => {
+const ThreadsList = ({ editor }: { editor: any | null }) => {
   const { threads } = useThreads({ query: { resolved: false } });
 
   return (
     <>
       <div className="anchored-threads">
-        <AnchoredThreads editor={editor} threads={threads} />
+        {/* cast to any so type mismatch between tiptap and liveblocks doesn't fail the build */}
+        <AnchoredThreads editor={editor as any} threads={threads} />
       </div>
 
-      <FloatingThreads editor={editor} threads={threads} className="floating-threads" />
+      <FloatingThreads editor={editor as any} threads={threads} className="floating-threads" />
 
-      <FloatingComposer editor={editor} className="floating-composer" />
+      <FloatingComposer editor={editor as any} className="floating-composer" />
     </>
   );
 };

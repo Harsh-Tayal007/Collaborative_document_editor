@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const siteConfig: Metadata = {
-  title: 'Docs | Google Docs Clone',
-  description: 'Full-stack Realtime Google Docs Clone using Next.js 15 and Convex.',
+  title: 'Realtime Collaborative Document Editor',
+  description: 'Full-stack Realtime Collaborative Document Editor using Next.js 15 and Convex.',
   keywords: [
     'reactjs',
     'nextjs',
@@ -47,11 +47,11 @@ export const siteConfig: Metadata = {
     'lucide-react',
   ] as Array<string>,
   authors: {
-    name: 'Sanidhya Kumar Verma',
-    url: 'https://github.com/sanidhyy',
+    name: 'Harsh Tayal, Kuldeep Vashist',
+    url: 'https://github.com/Harsh-Tayal007',
   },
 } as const;
 
 export const links = {
-  sourceCode: 'https://github.com/sanidhyy/google-docs-clone',
+  sourceCode: 'https://github.com/Harsh-Tayal007/Collaborative_document_editor',
 } as const;

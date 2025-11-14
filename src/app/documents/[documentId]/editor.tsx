@@ -6,11 +6,15 @@ import FontFamily from '@tiptap/extension-font-family';
 import Highlight from '@tiptap/extension-highlight';
 import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
-import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableHeader from '@tiptap/extension-table-header';
+import TableCell from '@tiptap/extension-table-cell';
 import TaskItem from '@tiptap/extension-task-item';
 import TaskList from '@tiptap/extension-task-list';
 import TextAlign from '@tiptap/extension-text-align';
-import { Color, TextStyle } from '@tiptap/extension-text-style';
+import TextStyle from '@tiptap/extension-text-style';
+import Color from '@tiptap/extension-color';
 import Underline from '@tiptap/extension-underline';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -35,35 +39,41 @@ export const Editor = ({ initialContent }: EditorProps) => {
   });
   const { setEditor } = useEditorStore();
 
-  const leftMargin = useStorage((root) => root.leftMargin);
-  const rightMargin = useStorage((root) => root.rightMargin);
+  type StorageRoot = {
+    leftMargin?: number;
+    rightMargin?: number;
+  };
+
+  const leftMargin = useStorage((root: any) => root?.leftMargin as number | undefined);
+const rightMargin = useStorage((root: any) => root?.rightMargin as number | undefined);
+
 
   const editor = useEditor({
-    onCreate: ({ editor }) => {
-      editor?.commands.setFontFamily('Arial');
-      setEditor(editor);
-    },
-    onUpdate: ({ editor }) => {
-      setEditor(editor);
-    },
-    onSelectionUpdate: ({ editor }) => {
-      setEditor(editor);
-    },
-    onTransaction: ({ editor }) => {
-      setEditor(editor);
-    },
-    onFocus: ({ editor }) => {
-      setEditor(editor);
-    },
-    onBlur: ({ editor }) => {
-      setEditor(editor);
-    },
-    onContentError: ({ editor }) => {
-      setEditor(editor);
-    },
-    onDestroy: () => {
-      setEditor(null);
-    },
+    onCreate: ({ editor }: { editor: any }) => {
+    editor?.commands.setFontFamily('Arial');
+    setEditor(editor);
+  },
+  onUpdate: ({ editor }: { editor: any }) => {
+    setEditor(editor);
+  },
+  onSelectionUpdate: ({ editor }: { editor: any }) => {
+    setEditor(editor);
+  },
+  onTransaction: ({ editor }: { editor: any }) => {
+    setEditor(editor);
+  },
+  onFocus: ({ editor }: { editor: any }) => {
+    setEditor(editor);
+  },
+  onBlur: ({ editor }: { editor: any }) => {
+    setEditor(editor);
+  },
+  onContentError: ({ editor }: { editor: any }) => {
+    setEditor(editor);
+  },
+  onDestroy: () => {
+    setEditor(null);
+  },
     autofocus: true,
     editorProps: {
       attributes: {

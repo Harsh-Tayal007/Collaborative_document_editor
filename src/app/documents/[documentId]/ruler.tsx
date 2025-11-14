@@ -6,14 +6,29 @@ import { editorMargin, editorRulerMarkers, editorRulerMarkersMargin, editorWidth
 
 const markers = Array.from({ length: editorRulerMarkers }, (_, i) => i);
 
+// storage shape used by the Liveblocks room storage
+type StorageRoot = {
+  leftMargin?: number;
+  rightMargin?: number;
+  // add other keys if you store more
+};
+
 export const Ruler = () => {
-  const rulerRef = useRef<HTMLDivElement>(null);
+  const rulerRef = useRef<HTMLDivElement | null>(null);
 
-  const leftMargin = useStorage((root) => root.leftMargin ?? editorMargin);
-  const setLeftMargin = useMutation(({ storage }, position: number) => storage.set('leftMargin', position), []);
+  // explicitly type root so TS knows the shape (removes implicit any)
+  const leftMargin = useStorage((root: StorageRoot) => root.leftMargin ?? editorMargin);
+  const setLeftMargin = useMutation(
+    // typed args: args.storage is the Liveblocks storage object (we type as any to avoid pulling the lib type here)
+    ({ storage }: { storage: any }, position: number) => storage.set('leftMargin', position),
+    [],
+  );
 
-  const rightMargin = useStorage((root) => root.rightMargin ?? editorMargin);
-  const setRightMargin = useMutation(({ storage }, position: number) => storage.set('rightMargin', position), []);
+  const rightMargin = useStorage((root: StorageRoot) => root.rightMargin ?? editorMargin);
+  const setRightMargin = useMutation(
+    ({ storage }: { storage: any }, position: number) => storage.set('rightMargin', position),
+    [],
+  );
 
   const [isDraggingLeft, setIsDraggingLeft] = useState(false);
   const [isDraggingRight, setIsDraggingRight] = useState(false);
@@ -26,9 +41,12 @@ export const Ruler = () => {
     setIsDraggingRight(true);
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  // type the mouse event for div mouse handlers
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if ((isDraggingLeft || isDraggingRight) && rulerRef.current) {
-      const container = rulerRef.current.querySelector('#ruler-container');
+      // querySelector returns Element | null — narrow to HTMLElement
+      const containerEl = rulerRef.current.querySelector('#ruler-container');
+      const container = containerEl instanceof HTMLElement ? containerEl : null;
 
       if (container) {
         const containerRect = container.getBoundingClientRect();
@@ -75,7 +93,7 @@ export const Ruler = () => {
         width: editorWidth,
       }}
     >
-      <div id="ruler-container" className="relative size-full">
+      <div id="ruler-container" className="relative w-full">
         <Maker
           position={leftMargin}
           isLeft
@@ -107,7 +125,9 @@ export const Ruler = () => {
                   {marker % 10 === 0 && (
                     <>
                       <div className="absolute bottom-0 h-2 w-px bg-neutral-500" />
-                      <span className="absolute bottom-2 -translate-x-1/2 transform text-[10px] text-neutral-500">{marker / 10 + 1}</span>
+                      <span className="absolute bottom-2 -translate-x-1/2 transform text-[10px] text-neutral-500">
+                        {marker / 10 + 1}
+                      </span>
                     </>
                   )}
 
@@ -135,11 +155,11 @@ const Maker = ({ isDragging, isLeft, onDoubleClick, onMouseDown, position }: Mak
   return (
     <div
       className="group absolute top-0 z-[5] -ml-2 h-full w-4 cursor-ew-resize"
-      style={{ [isLeft ? 'left' : 'right']: `${position}px` }}
+      style={{ [isLeft ? 'left' : 'right']: `${position}px` } as React.CSSProperties}
       onMouseDown={onMouseDown}
       onDoubleClick={onDoubleClick}
     >
-      <FaCaretDown className="trasnform absolute left-1/2 top-0 h-full -translate-x-1/2 fill-blue-500" />
+      <FaCaretDown className="transform absolute left-1/2 top-0 h-full -translate-x-1/2 fill-blue-500" />
 
       <div
         className="absolute left-1/2 top-4 h-screen w-px -translate-x-1/2 scale-x-50 transform bg-blue-500"

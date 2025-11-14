@@ -1,4 +1,5 @@
-import { type Editor } from '@tiptap/react';
+// src/store/use-editor-store.ts
+import type { Editor } from '@tiptap/core'; // <- import type from @tiptap/core
 import { create } from 'zustand';
 
 interface EditorState {

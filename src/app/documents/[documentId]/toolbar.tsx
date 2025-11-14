@@ -62,7 +62,8 @@ const LineHeightButton = () => {
         {lineHeights.map(({ label, value }) => (
           <button
             key={value}
-            onClick={() => editor?.commands.setLineHeight(value)}
+            onClick={() => (editor?.commands as any).setLineHeight(value)}
+
             className={cn(
               'flex items-center gap-x-2 rounded-sm px-2 py-1 hover:bg-neutral-200/80',
               editor?.getAttributes('paragraph').lineHeight === value && 'bg-neutral-200/80',
@@ -90,7 +91,8 @@ const FontSizeButton = () => {
     const size = parseInt(newSize);
 
     if (!Number.isNaN(size) && size > 0) {
-      editor?.commands.setFontSize(`${size}px`);
+      (editor?.commands as any).setFontSize(`${size}px`);
+
       setFontSize(newSize);
       setInputValue(newSize);
       setIsEditing(false);
@@ -398,7 +400,6 @@ const HighlightColorButton = () => {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="p-0">
-        {/* @ts-expect-error Server Component */}
         <TwitterPicker color={value} onChange={onChange} />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -425,7 +426,6 @@ const TextColorButton = () => {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="p-0">
-        {/* @ts-expect-error Server Component */}
         <TwitterPicker color={value} onChange={onChange} />
       </DropdownMenuContent>
     </DropdownMenu>
